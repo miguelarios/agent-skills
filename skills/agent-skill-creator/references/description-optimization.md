@@ -2,9 +2,9 @@
 
 The `description` field is the single most important factor in whether your skill gets used. The AI assistant reads it to decide which skill to load from potentially hundreds available.
 
-## The Critical Rule: Description = When to Use, NOT What It Does
+## Say what it does and when to use it, not how it works
 
-**Never summarize your skill's workflow in the description.** Testing has shown that when a description summarizes the skill's process, the AI assistant may follow the description as a shortcut instead of reading the full SKILL.md body. The skill body becomes documentation the AI assistant skips.
+The spec asks for both what the skill does and when to use it. Leave out the steps: when a description summarizes the process, the agent may follow that summary instead of reading the full SKILL.md.
 
 ```yaml
 # BAD: Summarizes workflow — AI assistant may follow this instead of reading skill
@@ -13,14 +13,12 @@ description: Use when executing plans - dispatches subagent per task with code r
 # BAD: Too much process detail
 description: Use for TDD - write test first, watch it fail, write minimal code, refactor
 
-# GOOD: Triggering conditions only, no workflow summary
-description: Use when executing implementation plans with independent tasks in the current session
+# GOOD: What it does and when, no steps
+description: Carries out a written implementation plan task by task. Use when executing plans with independent tasks in the current session.
 
-# GOOD: Triggering conditions only
-description: Use when implementing any feature or bugfix, before writing implementation code
+# GOOD: What it does and when, no steps
+description: Test-driven development for features and fixes. Use when implementing any feature or bugfix, before writing implementation code.
 ```
-
-**The trap:** Descriptions that summarize workflow create a shortcut the AI assistant will take.
 
 ## Writing Effective Descriptions
 

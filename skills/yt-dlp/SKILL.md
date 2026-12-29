@@ -146,7 +146,7 @@ yt-dlp --write-subs --embed-subs --sub-lang en -o "%(title)s.%(ext)s" <URL>
 yt-dlp --download-sections "*00:01:00-00:05:00" -o "%(title)s_clip.%(ext)s" <URL>
 
 # Multiple clips
-yt-dlp --download-sections "00:00:00-00:00:30+00:01:00-00:01:30" -o "%(title)s_clips.%(ext)s" <URL>
+yt-dlp --download-sections "*00:00:00-00:00:30" --download-sections "*00:01:00-00:01:30" -o "%(title)s_%(section_start)s.%(ext)s" <URL>
 ```
 
 ### Age-Gated Content
@@ -185,7 +185,7 @@ yt-dlp -o "%(upload_date)s - %(title)s.%(ext)s" <URL>
 - `ffmpeg not found` during merge — Install ffmpeg (see Prerequisites)
 - `ERROR: unable to download video` — Try `--cookies-from-browser` for age-gated content
 - Slow downloads — Add `--rate-limit 2M` or `--concurrent-fragments 4`
-- Geo-restricted — Add `--geo-bypass` or use proxy
+- Geo-restricted — Try `--xff <country code>` or a proxy
 - **403 Forbidden on embedded streams** — Add Referer/Origin headers (see below)
 
 ### Protected Streams (Mux, Vimeo WISTIA, etc.)

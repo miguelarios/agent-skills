@@ -387,7 +387,7 @@ Every recipe follows ONE of these five patterns:
 - Iterative development, multiple sources/videos referenced
 - **Source field**: (empty or "Original - Synthesized")
 - **Notes section**: Obsidian URI link using Advanced URI plugin
-  - Format: `Research: obsidian://open?vault=[vault]&file=[UUID]`
+  - Format: `Research: obsidian://adv-uri?vault=[vault]&uid=[note id]`
   - UUID-based link remains stable even if note filename changes
   - Obsidian note contains: source links, research, iteration history, synthesis reasoning
 - After iterations, final recipe lands in Crouton as single source of truth

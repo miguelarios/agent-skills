@@ -11,6 +11,7 @@ Targets:
     spec       frontmatter keys, so they are stripped from the PACKAGED COPY of
                SKILL.md (never from the source) and the removed keys are printed.
                'spec' behaves the same; use it for any strict consumer.
+               Both also leave out the root evals/ folder, as Anthropic's packager does.
 
 Example:
     python scripts/package_skill.py skills/public/my-skill
@@ -25,9 +26,9 @@ import zipfile
 from pathlib import Path
 
 try:
-    from scripts.quick_validate import SPEC_KEYS, _extract_frontmatter, validate_skill
+    from scripts.quick_validate import SPEC_KEYS, _extract_frontmatter, nested_skill_mds, validate_skill
 except ModuleNotFoundError:
-    from quick_validate import SPEC_KEYS, _extract_frontmatter, validate_skill
+    from quick_validate import SPEC_KEYS, _extract_frontmatter, nested_skill_mds, validate_skill
 
 _TOP_KEY = re.compile(r"^([^\s#:-][^:]*?)\s*:(\s|$)")
 
@@ -106,6 +107,10 @@ def package_skill(skill_path, output_dir=None, target="default"):
 
     skill_md_override = None  # stripped SKILL.md text for strict targets
     if target in ("claude-ai", "spec"):
+        nested = nested_skill_mds(skill_path)
+        if nested:
+            print(f"[ERROR] Extra SKILL.md files, which uploads reject: {', '.join(nested)}")
+            return None
         original = skill_md.read_text(encoding="utf-8")
         stripped, removed = strip_frontmatter_keys(original)
         if removed:
@@ -147,6 +152,10 @@ def package_skill(skill_path, output_dir=None, target="default"):
 
                 rel_parts = file_path.relative_to(skill_path).parts
                 if any(part in EXCLUDED_DIRS for part in rel_parts):
+                    continue
+                if file_path.name == ".DS_Store" or file_path.suffix == ".pyc":
+                    continue
+                if target in ("claude-ai", "spec") and rel_parts[0] == "evals":
                     continue
 
                 if file_path.is_file():

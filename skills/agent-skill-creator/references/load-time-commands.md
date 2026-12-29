@@ -35,6 +35,7 @@ Some runtimes don't run the command, so every use needs a line that covers it.
 | Runtime | What the agent sees |
 |---|---|
 | Claude Code | The output |
+| Claude Code, skill synced from a claude.ai account (terminal, VS Code) | Usually the output; can also be the command as plain text (per the docs). Ran in `claude -p` on 2.1.358 |
 | Claude Code with `disableSkillShellExecution`, Cowork | A "disabled by policy" message (per the docs) |
 | Hermes with `skills.inline_shell: true` | The output |
 | Hermes by default, and community-hub skills | The command as plain text |
@@ -54,9 +55,9 @@ This machine: !`hostname -s 2>/dev/null || echo unknown`
 
 ## Differences that break skills
 
-- **Working folder.** Claude Code runs the command in the user's project. Hermes runs it in the skill's own folder, so `git status`, `ls` and relative paths describe the skill, not the project. If the skill is linked from a git checkout, `git status` reports on that checkout and looks believable. For project state in a skill both runtimes use, tell the agent to run the command.
-- **Failures.** In Claude Code a failing command can stop the whole skill from loading. End with a fallback such as `|| true` or `|| echo unknown`. Hermes inserts the error text instead.
-- **Permissions.** Claude Code checks each part of the command. If one part needs approval, the skill doesn't load and a fallback doesn't help. Simple read-only commands (`date`, `hostname`, `git status`) passed under default permissions; `curl`, `python3` and `command -v` didn't. Pre-approve only what the line needs with `allowed-tools`.
+- **Working folder.** Claude Code runs the command in the session's current directory, normally the user's project; it moves with `cd`. Hermes runs it in the skill's own folder, so `git status`, `ls` and relative paths describe the skill, not the project. If the skill is linked from a git checkout, `git status` reports on that checkout and looks believable. For project state in a skill both runtimes use, tell the agent to run the command.
+- **Failures.** In Claude Code a non-zero exit stops the whole skill from loading, except exit 1 from search and comparison commands. End with a fallback such as `|| true` or `|| echo unknown`. Hermes inserts the error text instead.
+- **Permissions.** Claude Code checks each part of the command. If one part needs approval, the skill doesn't load and a fallback doesn't help. Simple read-only commands (`date`, `hostname`, `git status`) passed under default permissions; `curl`, `python3` and `command -v` didn't. Pre-approve only what the line needs with `allowed-tools`. In auto mode the skill still loads, with an instruction to run the command first (per the docs).
 - **Bundled scripts.** Claude Code uses `${CLAUDE_SKILL_DIR}` and Hermes uses `${HERMES_SKILL_DIR}`, and neither knows the other's. In a skill both use, have the agent run the script as a normal step.
 
 ## Syntax rules

@@ -59,7 +59,7 @@ Modeled on Anthropic's skill-creator: capture intent, draft, test prompts, with-
 In-depth guide to writing and systematically optimizing the `description` field for triggering accuracy.
 
 **Sources synthesized:**
-- **Superpowers writing-skills (CSO section)** — The critical finding that descriptions summarizing workflow cause the AI to shortcut and skip the SKILL.md body. The "description = when to use, NOT what it does" rule. Good/bad examples with concrete before/after.
+- **Superpowers writing-skills (CSO section)** — The critical finding that descriptions summarizing workflow cause the AI to shortcut and skip the SKILL.md body. The rule to leave workflow steps out of descriptions. Good/bad examples with concrete before/after.
 - **Anthropic PDF guide** — Good/bad description examples, trigger phrase guidance, negative trigger patterns for overtriggering
 - **agentskills.io (optimizing-descriptions.md)** — Train/validation split methodology (60/40), overfitting prevention, trigger rate computation with 3x runs per query, 5-iteration optimization loop, selecting by validation score not train score
 - **Anthropic built-in skill-creator** — "Pushy" descriptions to combat undertriggering
@@ -147,17 +147,17 @@ Interactive browser template for reviewing trigger eval queries with users. User
 
 ---
 
-### eval-viewer/generate_review.py (471 lines — from Anthropic built-in skill-creator)
+### eval-viewer/generate_review.py (603 lines — from Anthropic built-in skill-creator)
 
 Generates and serves an interactive review UI for eval outputs. Supports inline file rendering, feedback collection, previous-iteration comparison, and `--static` for standalone HTML output.
 
-**Source:** Directly from Anthropic's built-in skill-creator (`eval-viewer/generate_review.py`). Unmodified.
+**Source:** Directly from Anthropic's built-in skill-creator (`eval-viewer/generate_review.py`), re-synced December 2026 from the copy that ships with claude.ai. The public `anthropics/skills` repo did not have these fixes then, so don't re-sync from it without comparing. One wording change for agent-agnosticism.
 
-### eval-viewer/viewer.html (1,325 lines — from Anthropic built-in skill-creator)
+### eval-viewer/viewer.html (1,330 lines — from Anthropic built-in skill-creator)
 
 The interactive review UI template with tabs for outputs, benchmark stats, and feedback.
 
-**Source:** Directly from Anthropic's built-in skill-creator (`eval-viewer/viewer.html`). Unmodified.
+**Source:** Directly from Anthropic's built-in skill-creator (`eval-viewer/viewer.html`), re-synced December 2026 from the copy that ships with claude.ai. The public `anthropics/skills` repo did not have these fixes then, so don't re-sync from it without comparing. Two wording changes for agent-agnosticism.
 
 ---
 
@@ -179,11 +179,11 @@ Validates SKILL.md frontmatter format, naming conventions, description constrain
 
 **Source:** Adapted from OpenClaw V2's `quick_validate.py`. `compatibility` added to allowed frontmatter properties (was missing in V2, contradicting its own documentation). Fallback parser preserved for portability — Anthropic's version requires PyYAML.
 
-### scripts/aggregate_benchmark.py (401 lines — from Anthropic built-in skill-creator)
+### scripts/aggregate_benchmark.py (518 lines — from Anthropic built-in skill-creator)
 
 Reads `grading.json` files from a workspace directory structure and produces `benchmark.json` with mean/stddev/delta statistics plus human-readable `benchmark.md`.
 
-**Source:** Directly from Anthropic's built-in skill-creator (`scripts/aggregate_benchmark.py`). Unmodified. Platform-agnostic — stdlib only.
+**Source:** Directly from Anthropic's built-in skill-creator (`scripts/aggregate_benchmark.py`), re-synced December 2026 from the copy that ships with claude.ai. The public `anthropics/skills` repo did not have these fixes then, so don't re-sync from it without comparing. Unmodified. Platform-agnostic — stdlib only.
 
 ### scripts/generate_report.py (326 lines — from Anthropic built-in skill-creator)
 
@@ -198,7 +198,7 @@ Generates HTML reports from description optimization loop output with per-query 
 - `references/frontmatter-fields.md`: field table by runtime and upload safety, design rule, examples.
 - `scripts/quick_validate.py`, `scripts/package_skill.py`: `--target` modes; non-spec keys warn by default, error for `claude-ai`/`spec`, and are stripped from the packaged copy only.
 - `scripts/run_eval.py`, `run_loop.py`, `improve_description.py`, `utils.py`: ported from Anthropic's skill-creator (Apache-2.0) with a pluggable runner (`runners.py`).
-- `scripts/aggregate_benchmark.py`: also accepts the flat `<eval>/<config>/grading.json` layout and any eval directory name.
+- `scripts/aggregate_benchmark.py`: accepts the flat `<eval>/<config>/grading.json` layout and any eval directory name; upstream now does this too.
 
 ## Sources Referenced
 

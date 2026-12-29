@@ -51,19 +51,15 @@ Common issues and solutions, organized by symptom.
 
 ## Skill Executes but Results Are Inconsistent
 
-**Likely causes:** Vague instructions, missing error handling, or model laziness.
+**Likely causes:** Vague instructions, contradictions between files, or missing error handling.
 
 **Solutions:**
 1. **Add validation gates** with specific checks before critical operations
 2. **Bundle scripts for critical validations** — code is deterministic; language isn't
 3. **Use verifiable intermediate outputs** — have the AI create a plan file and validate before executing
 4. **Read execution transcripts**, not just final outputs — if the agent wastes time on unproductive steps, instructions may be too vague, inapplicable, or offer too many options without a clear default
-5. **Add encouragement** (more effective in user prompts than in skills):
-   ```markdown
-   - Take your time to do this thoroughly
-   - Quality is more important than speed
-   - Do not skip validation steps
-   ```
+5. **Look for contradictions** between SKILL.md, its references and sibling skills. Two rules that disagree make results vary by which file was read.
+6. **If the reasoning looks shallow, raise the effort level** rather than adding lines like "be thorough".
 
 ## Skill Performance is Slow or Degraded
 
@@ -89,7 +85,7 @@ Common issues and solutions, organized by symptom.
 ## Instructions Not Followed
 
 - **Instructions too verbose** — Keep concise, use numbered steps
-- **Critical info buried** — Put important instructions early, use `CRITICAL:` prefix
+- **Critical info buried** — Put important instructions early and give the reason. Current models follow plain wording; capitals and `CRITICAL:` make them over-apply a rule
 - **Ambiguous language** — Replace "validate things properly" with specific checks
 - **Too many options** — Provide one default approach, not five alternatives
 - **Missing "why"** — Explain reasoning; agents follow instructions better when they understand the purpose

@@ -11,8 +11,8 @@ Contents: field table · design rule · examples · the tools-needed pattern · 
 | `name` | top | all | yes | Identifier. kebab-case, equals directory, max 64 chars. |
 | `description` | top | all | yes | Triggering text. Max 1024 chars, no angle brackets. |
 | `license` | top | spec; informational | yes | License name or file reference. |
-| `compatibility` | top | spec; shown to agents | yes | Free text, max 500 chars, environment needs. |
-| `metadata` | top | spec; free-form map | yes | Custom keys; nest platform extras here. |
+| `compatibility` | top | spec; shown to agents by some runtimes | yes | Free text, max 500 chars, environment needs. Claude Code accepts it and does nothing with it, so repeat hard requirements in Prerequisites. |
+| `metadata` | top | spec; free-form map | yes | Custom keys; nest platform extras here. The spec describes string values only. Nested maps and lists are accepted by claude.ai uploads, but a strict third-party reader may refuse them. |
 | `allowed-tools` | top | spec (experimental); Claude Code honors it | yes | Pre-approved tools, e.g. `Bash(python:*) WebFetch`. Support varies. |
 | `when_to_use` | top | Claude Code | **no** | Extra trigger text appended to description. Description + `when_to_use` truncate at 1536 chars in the listing. |
 | `argument-hint`, `arguments` | top | Claude Code | no | Slash-command argument UX. |
@@ -22,6 +22,8 @@ Contents: field table · design rule · examples · the tools-needed pattern · 
 | `model`, `effort` | top | Claude Code | no | Override model or effort for the skill. |
 | `context` (fork), `agent`, `background` | top | Claude Code | no | Run the skill in a forked subagent. |
 | `hooks` | top | Claude Code | no | Lifecycle hooks scoped to the skill. |
+| `paths` | top | Claude Code | no | Glob patterns; the skill activates for matching files. |
+| `shell` | top | Claude Code | no | `bash` or `powershell` for load-time commands. |
 | `required_environment_variables` | top | Hermes | no | List of `{name, prompt, help, required_for}`. Hermes prompts for missing keys in the CLI and passes them into sandboxes, except Hermes-managed credentials (provider keys and the keys behind its own tools, such as `BRAVE_SEARCH_API_KEY` for web search), which are always refused (`skill_view` returns `env_passthrough_refused`). Legacy alias: `prerequisites.env_vars`. Hermes reads env vars only at top level. |
 | `platforms` | top | Hermes | no | Host OS filter: `linux`, `macos`, `windows`. |
 | `required_credential_files` | top | Hermes | no | Credential files to mount into sandboxes. |

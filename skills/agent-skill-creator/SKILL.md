@@ -59,7 +59,7 @@ It writes a TODO-template `SKILL.md`; editors with a read-before-write guard ref
 - **compatibility** and other frontmatter: see "Frontmatter" below.
 - **body**: imperative instructions that explain why. Teach an approach that generalizes, not answers for the test cases. Heavy ALWAYS/NEVER in caps is a smell; give the reasoning instead.
 
-Structure for progressive disclosure: metadata always loaded (~100 words), body loaded on trigger (aim under 500 lines), bundled files loaded or executed as needed. When the body nears the limit, move detail to `references/` and say exactly when to read each file. Keep references one level deep; give files over 100 lines a table of contents. For multi-variant skills (several clouds, frameworks, domains) split by variant so only the relevant file is read.
+Structure for progressive disclosure: metadata always loaded (~100 words), body loaded on trigger (aim under 500 lines), bundled files loaded or executed as needed. When the body nears the limit, move detail to `references/` and say exactly when to read each file. Keep references one level deep; give files over 100 lines a table of contents. Put what must always hold near the top: after Claude Code compacts a long session, it restores only about the first 5,000 tokens of each skill in use. For multi-variant skills (several clouds, frameworks, domains) split by variant so only the relevant file is read.
 
 ```
 skill-name/
@@ -278,7 +278,13 @@ The workflow is identical everywhere; mechanics differ.
 
 **Claude Code**: subagents via the Task tool; non-interactive runs via `claude -p`. Description optimization: `--runner claude` observes real Skill/Read tool calls via a temporary command file, the most faithful option. Run it from the project root so `.claude/` is found.
 
-**claude.ai**: no subagents, no `claude -p`. Skip description optimization and benchmarking. Package with `--target claude-ai` and hand the user the `.skill` file. If the installed skill path is read-only, stage a copy in a writable directory first.
+**claude.ai**: tools vary by session, so check what you have instead of assuming. Without subagents, use the inline path above. Some sessions have a subagent tool but allow it only when the user asks: ask once, with the number of runs. Skip description optimization unless `claude -p` works. To deliver, use one route:
+
+- Skill kept in a git repo or synced from one: change it there. A saved upload is a second copy that drifts.
+- Only `SKILL.md` changed: a save tool or proposal card if the session has one. It carries `SKILL.md` alone.
+- Any other file changed: package the whole folder with `--target claude-ai` and send the `.skill` file. Saving it replaces the entire skill, so a file left out is lost. You can't see whether the user saved it, so report it as sent.
+
+If the installed skill path is read-only, stage a copy in a writable directory first.
 
 If `claude -p` or `hermes` is unavailable where the skill is being built, tune the description by hand: write the trigger queries anyway, then reason through each against the description, and have the user test a few in the real runtime.
 

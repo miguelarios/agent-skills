@@ -122,11 +122,25 @@ TARGETS = ("default", "claude-ai", "spec")
 CLAUDE_CODE_KEYS = {
     "when_to_use", "argument-hint", "arguments", "disable-model-invocation",
     "user-invocable", "disallowed-tools", "model", "effort", "context",
-    "agent", "background", "hooks",
+    "agent", "background", "hooks", "paths", "shell",
 }
 HERMES_KEYS = {"required_environment_variables", "platforms", "required_credential_files", "prerequisites"}
 # Keys people often put at top level that belong under metadata.
 METADATA_HINT_KEYS = {"version", "author", "tags", "related_skills", "category", "homepage"}
+
+
+# Never packaged for upload, so a SKILL.md inside them doesn't count (see package_skill.py).
+UNPACKAGED_DIRS = {".git", ".svn", ".hg", "__pycache__", "node_modules"}
+
+
+def nested_skill_mds(skill_path: Path) -> list[str]:
+    """SKILL.md files below the skill root that an upload build would carry."""
+    out = []
+    for p in skill_path.rglob("SKILL.md"):
+        dirs = p.relative_to(skill_path).parts[:-1]
+        if dirs and dirs[0] != "evals" and not UNPACKAGED_DIRS.intersection(dirs):
+            out.append(p.relative_to(skill_path).as_posix())
+    return sorted(out)
 
 
 def key_owner(key: str) -> str:
@@ -171,6 +185,12 @@ def check_skill(skill_path, target: str = "default"):
             return ["Invalid YAML in frontmatter: unsupported syntax without PyYAML installed"], warnings
 
     strict = target in ("claude-ai", "spec")
+    nested = nested_skill_mds(skill_path)
+    if nested:
+        (errors if strict else warnings).append(
+            f"Extra SKILL.md files: {', '.join(nested)}. claude.ai uploads and the Skills API accept "
+            f"exactly one, at the skill root. Package them as separate skills, or rename them if they are samples."
+        )
     for key in sorted(set(frontmatter) - SPEC_KEYS, key=str):
         key = str(key)
         if "." in key:
