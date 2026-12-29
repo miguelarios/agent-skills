@@ -80,6 +80,6 @@ Add a new entry by appending its URL to `third-party-skills.txt` (or removing an
 | Skill | Description |
 |-------|-------------|
 | [agent-skill-creator](skills/agent-skill-creator/) | Create and iterate on agent skills |
-| [openclaw-skill-creator](skills/openclaw-skill-creator/) | Create skills using the OpenClaw framework |
 | [recipe-manager](skills/recipe-manager/) | Manage recipes in Obsidian |
 | [superwhisper-custom-mode](skills/superwhisper-custom-mode/) | Configure SuperWhisper custom modes |
+| [yt-dlp](skills/yt-dlp/) | Download YouTube videos, audio, transcripts and playlists |
