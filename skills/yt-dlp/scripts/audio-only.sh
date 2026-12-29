@@ -1,17 +1,24 @@
-#!/bin/bash
-# Download audio only from YouTube
-# Usage: ./audio-only.sh <URL> [format]
-# Formats: mp3 (default), m4a, wav, best
+#!/usr/bin/env bash
+# Download only the audio of a video into the current folder.
+# Usage: audio-only.sh <URL> [mp3|m4a|wav|opus|flac|best]   (default: mp3)
+set -euo pipefail
 
-URL="$1"
-FORMAT="${2:-mp3}"  # Default to MP3 if not specified
+usage() {
+  echo "Usage: $(basename "$0") <URL> [mp3|m4a|wav|opus|flac|best]"
+  echo "Saves the audio in the current folder. Default format: mp3."
+}
 
-if [ -z "$URL" ]; then
-  echo "Usage: $0 <URL> [format]"
-  echo "Formats: mp3 (default), m4a, wav, best"
-  exit 1
-fi
+case "${1:-}" in
+  -h|--help) usage; exit 0 ;;
+  "") usage >&2; exit 2 ;;
+esac
 
-yt-dlp -x --audio-format "$FORMAT" --audio-quality 0 -o "%(title)s.%(ext)s" "$URL"
+url="$1"
+format="${2:-mp3}"
+case "$format" in
+  mp3|m4a|wav|opus|flac|best) ;;
+  *) echo "Unknown format: $format" >&2; usage >&2; exit 2 ;;
+esac
 
-echo "✓ Audio downloaded as $FORMAT"
+yt-dlp -x --audio-format "$format" --audio-quality 0 -o "%(title)s.%(ext)s" -- "$url"
+echo "Audio saved as $format in $PWD"
