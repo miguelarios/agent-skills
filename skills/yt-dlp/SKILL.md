@@ -1,6 +1,13 @@
 ---
 name: yt-dlp
 description: Download YouTube videos, audio only, transcripts, subtitles, or playlists with quality control. Use when the user asks to "download from YouTube", "get YouTube audio", "extract transcript/subtitles", or "download playlist", or mentions a YouTube URL with any media extraction need. Handles format selection, playlist batching, and metadata embedding.
+compatibility: Requires yt-dlp, ffmpeg, Deno 2.3+, and access to the internet
+metadata:
+  hermes:
+    tags:
+    - youtube
+    - video
+    - download
 ---
 
 # yt-dlp
@@ -19,9 +26,15 @@ description: Download YouTube videos, audio only, transcripts, subtitles, or pla
 
 ## Prerequisites
 
-- **ffmpeg** - Required for merging video/audio streams and downloading video clips
-  - Install: `apt-get install ffmpeg` (Debian/Ubuntu) or `brew install ffmpeg` (macOS)
-  - Needed for: Format selection with `+`, `--merge-output-format`, and `--download-sections`
+| Need | Check | Install |
+|---|---|---|
+| yt-dlp with its YouTube scripts | `yt-dlp --version` | `uv tool install 'yt-dlp[default]'` or `brew install yt-dlp` |
+| Deno 2.3+ (YouTube only) | `deno --version` | `uv tool install deno` or `brew install deno` |
+| ffmpeg | `ffmpeg -version` | `apt-get install ffmpeg` or `brew install ffmpeg` |
+
+- **Deno** runs the JavaScript challenges YouTube sends. yt-dlp finds it on its own. Without it you see "No supported JavaScript runtime" and some formats go missing. Plain `yt-dlp` from PyPI lacks the challenge scripts, which is why the install says `[default]`.
+- **ffmpeg** is needed for formats joined with `+`, `--merge-output-format`, audio conversion and `--download-sections`.
+- If something is missing, tell the user and give the install command. Don't install it unasked.
 
 ## Common Workflows
 
@@ -166,6 +179,9 @@ yt-dlp -o "%(upload_date)s - %(title)s.%(ext)s" <URL>
 
 **Common issues:**
 
+- **YouTube worked before and now fails or lists few formats** — yt-dlp is probably out of date, because YouTube changes often. Check `yt-dlp --version` (it's a date), then upgrade with `uv tool upgrade yt-dlp` or `brew upgrade yt-dlp` and try once more
+- `No supported JavaScript runtime could be found` — Install Deno (see Prerequisites)
+- `Signature solving failed` or `challenge solver script was skipped` — yt-dlp was installed without `[default]`; reinstall it as shown in Prerequisites
 - `ffmpeg not found` during merge — Install ffmpeg (see Prerequisites)
 - `ERROR: unable to download video` — Try `--cookies-from-browser` for age-gated content
 - Slow downloads — Add `--rate-limit 2M` or `--concurrent-fragments 4`
