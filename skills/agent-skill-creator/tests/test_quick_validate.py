@@ -147,6 +147,48 @@ class SpecAndTargetTests(unittest.TestCase):
         self.assertEqual(quick_validate.main([]), 2)
 
 
+class PortabilityWarningTests(unittest.TestCase):
+    def warnings(self, body="", compatibility=None, extra=None):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            skill_dir = Path(temp_dir) / "example-skill"
+            skill_dir.mkdir()
+            comp = f"compatibility: {compatibility}\n" if compatibility else ""
+            (skill_dir / "SKILL.md").write_text(
+                f"---\nname: example-skill\ndescription: Example.\n{comp}---\n\n{body}\n", encoding="utf-8"
+            )
+            for rel, text in (extra or {}).items():
+                path = skill_dir / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            errors, warnings = quick_validate.check_skill(skill_dir)
+            self.assertEqual(errors, [])
+            return warnings
+
+    def test_warns_on_runtime_mcp_name_in_body_and_scripts(self):
+        found = self.warnings("Call mcp__tavily__tavily_search.", extra={"scripts/a.py": "x = 'mcp__brave_search__web'"})
+        self.assertEqual(len(found), 2)
+        self.assertIn("mcp__tavily__tavily_search", found[0])
+        self.assertIn("scripts/a.py", found[1])
+
+    def test_accepts_qualified_names_and_placeholders(self):
+        self.assertEqual(self.warnings("Use Tavily:tavily_search, not `mcp__<server>__<tool>` or `mcp__x__*`."), [])
+
+    def test_ignores_names_in_tests_and_evals(self):
+        self.assertEqual(self.warnings(extra={"tests/a.py": "mcp__a__b", "evals/a.md": "mcp__a__b"}), [])
+
+    def test_warns_when_subagents_required_without_consent(self):
+        found = self.warnings(compatibility="Requires git and subagents")
+        self.assertEqual(len(found), 1)
+        self.assertIn("explicitly asked", found[0])
+
+    def test_accepts_consent_even_when_wrapped(self):
+        body = "This skill requires subagents. Invoking it means the user has\nexplicitly asked for them."
+        self.assertEqual(self.warnings(body, compatibility="Requires subagents"), [])
+
+    def test_variant_inherits_consent_from_engine(self):
+        self.assertEqual(self.warnings(compatibility="Requires the space-research skill and subagents"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
 

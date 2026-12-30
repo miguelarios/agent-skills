@@ -31,6 +31,20 @@ description: [TODO: Complete and informative explanation of what the skill does 
 
 [TODO: 1-2 sentences explaining what this skill enables]
 
+## Prerequisites
+
+[TODO: Delete this section if the skill needs nothing special. Otherwise also fill in `compatibility` in the frontmatter, and keep the lines that apply:]
+
+Before the first step, confirm that every tool below is available, searching for tools that load on demand. If a required one is missing, stop and tell the user which. If one with a fallback is missing, use the fallback and say so.
+
+[TODO: Keep only if this skill was designed to use subagents: "This skill requires subagents. Invoking it means the user has explicitly asked for them."]
+
+Tools are written as `ServerName:tool_name`. Match on the tool name and call it by the full name your app shows.
+
+| Need | Tool | If missing |
+|---|---|---|
+| [TODO: what it is for] | [TODO: `ServerName:tool_name`] | [TODO: stop and tell the user, or the fallback] |
+
 ## Structuring This Skill
 
 [TODO: Choose the structure that best fits this skill's purpose. Common patterns:

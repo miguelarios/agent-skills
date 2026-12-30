@@ -47,7 +47,7 @@ Common issues and solutions, organized by symptom.
 3. Test MCP independently (without skill): "Use [Service] MCP to fetch my projects"
    - If this fails, the issue is MCP, not the skill
 4. Verify tool names match MCP server documentation (case-sensitive)
-5. Use fully qualified tool names: `ServerName:tool_name`
+5. Use fully qualified tool names: `ServerName:tool_name`. If the skill has an `mcp__...` name copied from another app, replace it: prefixes and server names differ between apps
 
 ## Skill Executes but Results Are Inconsistent
 

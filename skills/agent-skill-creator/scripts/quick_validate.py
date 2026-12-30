@@ -143,6 +143,28 @@ def nested_skill_mds(skill_path: Path) -> list[str]:
     return sorted(out)
 
 
+# A concrete MCP name with one app's prefix. `mcp__<server>__<tool>` and `mcp__x__*` don't match.
+RUNTIME_MCP_NAME = re.compile(r"\bmcp__[A-Za-z0-9_-]+?__[A-Za-z0-9_]+")
+SUBAGENT_CONSENT = "the user has explicitly asked for them"
+# "Requires the space-research skill": the engine skill carries the sentence.
+REQUIRES_SKILL = re.compile(r"\bthe [a-z0-9-]+ skill\b")
+
+
+def runtime_mcp_names(skill_path: Path) -> dict[str, list[str]]:
+    """Files that name an MCP tool with one app's prefix -> the names found."""
+    found = {}
+    for p in sorted(skill_path.rglob("*")):
+        rel = p.relative_to(skill_path)
+        if p.suffix not in {".md", ".py", ".sh"} or not p.is_file():
+            continue
+        if rel.parts[0] in {"evals", "tests"} or UNPACKAGED_DIRS.intersection(rel.parts):
+            continue
+        names = sorted(set(RUNTIME_MCP_NAME.findall(p.read_text(encoding="utf-8", errors="replace"))))
+        if names:
+            found[rel.as_posix()] = names
+    return found
+
+
 def key_owner(key: str) -> str:
     if key in CLAUDE_CODE_KEYS:
         return "read by Claude Code"
@@ -258,6 +280,19 @@ def check_skill(skill_path, target: str = "default"):
             errors.append("Compatibility is empty (omit the field instead)")
         elif len(comp.strip()) > 500:
             errors.append(f"Compatibility is too long ({len(comp.strip())} characters). Maximum is 500 characters.")
+        elif (re.search(r"\bsub-?agents?\b", comp, re.I) and not REQUIRES_SKILL.search(comp)
+              and SUBAGENT_CONSENT not in " ".join(content.split())):
+            warnings.append(
+                "Compatibility lists subagents, but the body doesn't say that invoking the skill asks for them. "
+                "Add to Prerequisites: \"This skill requires subagents. Invoking it means "
+                f"{SUBAGENT_CONSENT}.\""
+            )
+
+    for rel, names in runtime_mcp_names(skill_path).items():
+        warnings.append(
+            f"{rel} names MCP tools with one app's prefix: {', '.join(names)}. "
+            "Write ServerName:tool_name, unless the skill only works in that app or is explaining the prefix."
+        )
 
     if "metadata" in frontmatter and yaml is not None and not isinstance(frontmatter["metadata"], dict):
         errors.append("Metadata must be a mapping")

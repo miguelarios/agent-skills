@@ -45,7 +45,7 @@ Template: welcome_email_template
 - Explicit step ordering with dependencies
 - Validation at each stage
 - Rollback instructions for failures
-- Always use fully qualified MCP tool names (`ServerName:tool_name`)
+- Always use fully qualified MCP tool names (`ServerName:tool_name`), never one app's `mcp__...` form; the reader matches on the tool name
 
 ## Pattern C: Multi-Service Coordination
 

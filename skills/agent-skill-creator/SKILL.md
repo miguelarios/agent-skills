@@ -22,7 +22,7 @@ The loop (enter wherever the user already is):
 4. Grade, aggregate, review with the user
 5. Improve, rerun in a new iteration
 6. Optimize the description
-7. Validate and package
+7. Validate, go through the shipping gates (`references/shipping-gates.md`), and package
 
 Figure out where the user is. "Turn this into a skill" means start at 1 using the conversation. "My skill misfires" means start at 6. "Here's my draft" means start at 2. If the user says skip evals and just iterate by feel, do that. Evals earn their cost on skills with checkable outputs (file transforms, extraction, fixed workflows); subjective skills (voice, design) mostly need human review.
 
@@ -84,7 +84,9 @@ skill-name/
 
 Do not add README.md, CHANGELOG.md or install guides inside the skill. Consult `references/skill-patterns.md` for structure patterns (workflow, MCP-enhanced, iterative refinement) and `references/writing-scripts.md` before bundling scripts (non-interactive, helpful errors, structured output).
 
-**Tool-dependent skills:** before drafting, call each tool the skill will rely on once with a realistic query and note what it actually returns (empty results, blocked routes, truncation). Write the procedure around the routes that worked and keep observed quirks in a tool-notes reference inside the skill being built; a skill drafted from tool schemas alone sends every run into the same dead end. Run the whole chain on real data, down to the last call (list, then comments, then open the attachment): a tool can require an argument its schema doesn't list, and only the live error shows it. Check size limits too, because an MCP that passes file contents through the conversation can't replace a local copy for large binaries. Test a filter or restriction on several targets, not one, and check that the results really come from the target: a filter can work for one site and silently return nothing, or a similarly named neighbor, for the next. Treat an empty result as unproven until an easy query the target must answer also comes back empty, because services drop sites without an error. Retest every listed source when rewriting the skill, since access changes in both directions. Name tools by their exact runtime names (Hermes deferred MCP tools: `mcp__<server>__<tool>`, called via `tool_call`) and say explicitly when the skill's preferred tool overrides a general environment default; otherwise runs silently fall back to the default built-in tools. Put the same tool instructions inside any brief the skill hands to subagents, since children do not read the parent skill.
+**Tool-dependent skills:** before drafting, call each tool the skill will rely on once with a realistic query and note what it actually returns (empty results, blocked routes, truncation). Write the procedure around the routes that worked and keep observed quirks in a tool-notes reference inside the skill being built; a skill drafted from tool schemas alone sends every run into the same dead end. Run the whole chain on real data, down to the last call (list, then comments, then open the attachment): a tool can require an argument its schema doesn't list, and only the live error shows it. Check size limits too, because an MCP that passes file contents through the conversation can't replace a local copy for large binaries. Test a filter or restriction on several targets, not one, and check that the results really come from the target: a filter can work for one site and silently return nothing, or a similarly named neighbor, for the next. Treat an empty result as unproven until an easy query the target must answer also comes back empty, because services drop sites without an error. Retest every listed source when rewriting the skill, since access changes in both directions. Say explicitly when the skill's preferred tool overrides a general environment default; otherwise runs silently fall back to the default built-in tools. Put the same tool instructions inside any brief the skill hands to subagents, since children do not read the parent skill.
+
+**Name MCP tools as `ServerName:tool_name`**, such as `Tavily:tavily_search`, in the body, references, briefs and script output. Always give the exact tool name, because a server can have several similar tools. Don't write the `mcp__<server>__<tool>` form: each app adds its own prefix and may rename the server, so a name copied from one app doesn't exist in the next. State once in the skill that the reader should match on the tool name and call it by whatever full name the current app shows.
 
 **Keep the route the user specified.** When the user names the tools or method ("search each site with my MCPs"), that route is the goal. If it hits a blocker (a withheld key, a rate limit, an error pattern), fix or route around the blocker within those tools. Don't switch to whatever tool came up last in conversation. If no fix exists inside the specified route, say so and ask, rather than quietly shipping a different mechanism.
 
@@ -93,6 +95,19 @@ Do not add README.md, CHANGELOG.md or install guides inside the skill. Consult `
 **When the user dictates the workflow, encode exactly that workflow.** Don't add options or modes they didn't ask for, even if a sibling skill has them. You own *how* it's implemented: research the tools and code, test, and choose the mechanics. Read the run log of every test for warnings such as loop guards, circuit breakers and pauses, not just for errors: a fan-out that tripped a pause partway through can look finished.
 
 **Skills that wrap the user's own account** (an alias service, a task app, a bank feed): before asking the user design questions, list their existing data read-only and infer their conventions from it (naming patterns, which domain/project/category goes with which use, note formats, defaults in their settings). Encode those as a conventions table in SKILL.md and state them back to the user as inferred defaults. Open questions the data answers waste a round-trip, and conventions taken from the data match what the user actually does, not what they would describe. Keep conventions in SKILL.md, and put account facts that drift (counts, ids) in tool-notes as "run X for the current list".
+
+**Creator's job or skill's job?** Whatever stays true in every run is settled here, once. Whatever can differ between apps, machines or sessions is checked by the skill each time it runs, because a tool that worked while you built it can be signed out or absent later.
+
+| Settle while creating | The skill checks at run time |
+|---|---|
+| Tool names are real and written as `ServerName:tool_name` | Those tools are available in this session |
+| Which tools are required and which have a fallback | What to do now that one is missing |
+| The subagent sentence is in Prerequisites | Whether this app has a subagent tool |
+| `compatibility` and Hermes fields are filled in | Keys are present and sign-ins work |
+
+`compatibility` is plain text for a reader. Nothing enforces it, so a skill with requirements also carries this run-time check at the top of Prerequisites:
+
+> Before the first step, confirm that every tool below is available, searching for tools that load on demand. If a required one is missing, stop and tell the user which. If one with a fallback is missing, use the fallback and say so.
 
 Principle of least surprise: no malware, exfiltration, or misleading behavior; the skill's contents should match what its description promises. Role-play skills are fine.
 
@@ -108,7 +123,7 @@ Rules of thumb:
 - For a claude.ai upload, build with `package_skill.py --target claude-ai`. It strips non-spec top-level keys from the packaged copy only and prints what it removed. The source stays as written.
 - Say what the skill needs in three places: the `compatibility` text (every runtime), the runtime-specific field (when targeting that runtime), and a **Prerequisites** section in the body. Put Prerequisites above the first workflow step: an agent that reads the steps first commits to them before it checks anything.
 - **Write `compatibility` like the spec's own examples** (agentskills.io/specification): one short line that lists what the environment must have, such as "Requires git, docker, jq, and access to the internet" or "Requires the Todoist MCP". Leave out how to set it up, what each tool is for, fallbacks and how the skill behaves; those go in Prerequisites. Add a version only when an older one really fails. Omit the field when the skill needs nothing special: the spec says most skills don't need it.
-- **Hard dependencies are stated as hard.** When the method can't run without a tool (the user's chosen search MCP, subagents for a fan-out), `compatibility` says "Requires X", and Prerequisites says to stop and tell the user when it's missing or out of quota. Don't write "best with X" or add a fallback to built-in tools for it: a soft wording makes runs quietly degrade into a different method. Reserve fallbacks for tools that only improve the result (a browser for pages the extractor can't read), and say which ones they are.
+- **Hard dependencies are stated as hard.** When the method can't run without a tool (the user's chosen search MCP, subagents for a fan-out), `compatibility` says "Requires X", and Prerequisites says to stop and tell the user when it's missing or out of quota. Don't write "best with X" or add a fallback to built-in tools for it: a soft wording makes runs quietly degrade into a different method. When the skill was designed to use subagents, also write this in Prerequisites: "This skill requires subagents. Invoking it means the user has explicitly asked for them." Some apps allow subagents only when the user asks, and without that sentence an agent there may do the work alone. Reserve fallbacks for tools that only improve the result (a browser for pages the extractor can't read), and say which ones they are.
 
 Full field table, examples, and the tools-needed pattern: `references/frontmatter-fields.md`.
 
@@ -260,9 +275,9 @@ python scripts/package_skill.py <skill> [out-dir]           # keeps everything
 python scripts/package_skill.py <skill> [out-dir] --target claude-ai   # strips non-spec top-level keys from the copy
 ```
 
-Validator exit codes: 0 valid (warnings allowed), 1 errors, 2 usage. It flags dotted top-level keys such as `metadata.openclaw` (YAML does not nest them; indent under `metadata:` instead). Distribution, hosting, and update etiquette: `references/distribution.md`. Problems in the field: `references/troubleshooting.md`.
+Validator exit codes: 0 valid (warnings allowed), 1 errors, 2 usage. It warns about MCP names written with one app's prefix, and about a skill that needs subagents without the sentence that says so. It also flags dotted top-level keys such as `metadata.openclaw` (YAML does not nest them; indent under `metadata:` instead). Distribution, hosting, and update etiquette: `references/distribution.md`. Problems in the field: `references/troubleshooting.md`.
 
-Checklist before shipping: description has what and when; name matches directory; no angle brackets in frontmatter; requirements stated in `compatibility` and a Prerequisites section; references linked with when-to-read guidance; scripts actually run; the evals pass or the user accepted the gaps.
+**Shipping gates:** before calling any new or edited skill done, go through `references/shipping-gates.md` and report each line as pass, fail or not applicable.
 
 ## Runtime notes
 
@@ -297,6 +312,7 @@ If `claude -p` or `hermes` is unavailable where the skill is being built, tune t
 - `references/testing-methodology.md`: triggering, functional, baseline, structured and pressure testing
 - `references/skill-patterns.md`, `references/writing-scripts.md`: structure and script design
 - `references/load-time-commands.md`: running a command as the skill loads, with use cases and runtime differences
+- `references/shipping-gates.md`: the checklist to finish before a skill ships
 - `references/troubleshooting.md`, `references/distribution.md`: fixes and sharing
 
 Attribution: the driven eval loop, grader, comparator, analyzer, viewer, and trigger-eval scripts are adapted from Anthropic's skill-creator (Apache-2.0).
