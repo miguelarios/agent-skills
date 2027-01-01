@@ -10,6 +10,15 @@ Go through every line and report each as pass, fail or not applicable. Don't cal
 - [ ] Scripts were actually run.
 - [ ] The evals pass, or the user accepted the gaps.
 
+**If it's a workflow**
+
+- [ ] A numbered outline of every step sits near the top, and each step has a section with the same number and name.
+
+**If it runs in more than one app**
+
+- [ ] Every built-in tool it relies on is named for each app, side by side, and fallbacks are only for a missing or failing tool.
+- [ ] It checks for abilities (subagents, nesting, a browser), not for an app's name.
+
 **If it needs any tool, MCP, CLI, key or other skill**
 
 - [ ] `compatibility` lists them in one plain line.

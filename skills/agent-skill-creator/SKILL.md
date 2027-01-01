@@ -16,13 +16,13 @@ Create a skill, test it against realistic prompts, review results with the user,
 
 The loop (enter wherever the user already is):
 
-1. Capture intent, interview, draft the skill
-2. Write 2-3 realistic test prompts
-3. Run each prompt with the skill and against a baseline
-4. Grade, aggregate, review with the user
-5. Improve, rerun in a new iteration
-6. Optimize the description
-7. Validate, go through the shipping gates (`references/shipping-gates.md`), and package
+1. **Create:** capture intent, interview, draft the skill
+2. **Write test prompts:** 2-3 realistic ones
+3. **Run and evaluate:** with the skill and against a baseline, then grade and review with the user
+4. **Improve:** revise and rerun in a new iteration
+5. **Blind comparison** (optional)
+6. **Optimize the description**
+7. **Validate and package:** go through the shipping gates (`references/shipping-gates.md`) first
 
 Figure out where the user is. "Turn this into a skill" means start at 1 using the conversation. "My skill misfires" means start at 6. "Here's my draft" means start at 2. If the user says skip evals and just iterate by feel, do that. Evals earn their cost on skills with checkable outputs (file transforms, extraction, fixed workflows); subjective skills (voice, design) mostly need human review.
 
@@ -69,6 +69,22 @@ skill-name/
 ├── assets/         templates and files used in output
 └── evals/          evals.json test prompts (optional but recommended)
 ```
+
+**Workflow skills open with an outline.** If the skill is a process with an order, put a numbered list of every step near the top, one line each, then give each step its own section with the same number and name. The reader sees the whole process before the details, and can find its place again. Skip this for skills that are rules, conventions or reference.
+
+**One process, each app's own mechanics.** Write one skill for every app it targets (usually Hermes, Claude Code and Claude chat). The steps stay the same. Where a step depends on something apps do differently, name the job and give each app's tool side by side, as equals. A fallback is something else: what to do when that app's own tool is missing or fails. Include only the rows the skill uses:
+
+| Job | Hermes | Claude (Claude Code and chat) |
+|---|---|---|
+| Read a web page | `web_extract`: page text | `WebFetch`: usually a model's answer about the page, so don't treat it as a quote |
+| Search the web | `web_search` | `WebSearch` |
+| Launch subagents | `delegate_task`; runs in the background from the main chat | `Agent` (`Task` in older versions); usually in the background too, and Claude chat used the background even when asked for the foreground |
+| Subagents that launch subagents | `delegation.max_spawn_depth` of 2 or more (default 1) | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` of 2 or more (default 3 when unset); Claude chat was at 1 in 2026-12 |
+| Browser | `browser_exec` | Claude in Chrome, or chat's cloud browser |
+
+Write steps that work with background subagents: each result can arrive as its own turn, so say what the agent may tell the user before the last one is in.
+
+MCP tools need no row: `ServerName:tool_name` already works everywhere. When a step depends on an ability (nested subagents, a browser), have the skill check for the ability, not the app's name, because apps gain and lose abilities. If it has to know the app, `echo $AI_AGENT` prints `hermes-agent` in Hermes and a value starting with `claude-code` in both Claude Code and Claude chat.
 
 **Flowcharts:** search and research skills (and any skill whose core is a loop) open with a mermaid flowchart of the process, which Miguel wants. Render every chart on its own with `mmdc` (`npx -y -p @mermaid-js/mermaid-cli mmdc -i f.mmd -o f.png`) after each edit, and read the output: mmdc exits 0 even on a parse error, so a stack trace (or no "Generating" line) is the failure signal. Give subgraphs an id and a bracketed title (`subgraph CO [Coordinator: deep mode]`): a bare title with a comma or other punctuation breaks the parse.
 
@@ -283,15 +299,15 @@ Validator exit codes: 0 valid (warnings allowed), 1 errors, 2 usage. It warns ab
 
 The workflow is identical everywhere; mechanics differ.
 
-**Subagents available** (Hermes `delegate_task`, Claude Code subagents): parallelize runs and grading as described. Give each child complete context, since it knows nothing of the conversation. Treat child reports as claims; spot-check outputs. If a run times out, retry once narrower, then run it inline.
+**Subagents available** (Hermes `delegate_task`, Claude `Agent`, Claude chat included when the session has it): parallelize runs and grading as described. Give each child complete context, since it knows nothing of the conversation. Treat child reports as claims; spot-check outputs. If a run times out, retry once narrower, then run it inline.
 
-**No subagents** (claude.ai, or constrained environments): for each test case, read the skill and carry out the task yourself, one at a time. This is weaker (you wrote the skill and hold its full context), but it catches obvious failures and the human review compensates. Skip baselines, the quantitative benchmark, and blind comparison; collect qualitative feedback instead. Keep the iteration directories if you have a filesystem.
+**No subagents** (some sessions; check your tools first): for each test case, read the skill and carry out the task yourself, one at a time. This is weaker (you wrote the skill and hold its full context), but it catches obvious failures and the human review compensates. Skip baselines, the quantitative benchmark, and blind comparison; collect qualitative feedback instead. Keep the iteration directories if you have a filesystem.
 
 **Display vs headless**: with a browser, run the viewer server. Without one (remote server, sandbox), use `--static`, give the user the file path, and ask them to return `feedback.json`. If they cannot open files, present each prompt and output in chat and ask for feedback inline.
 
 **Hermes**: parallel runs via `delegate_task` (up to its concurrency limit, children cannot ask the user questions). Non-interactive single runs: `hermes chat -Q -q "<prompt>"` (add `-s <skill>` to preload a skill for a with-skill run). Description optimization: `--runner hermes`; it simulates skill selection from the skills listing rather than observing a real tool call, so use it to compare descriptions, not as an absolute trigger rate (`references/description-optimization.md`). Hermes reads env vars only from top-level `required_environment_variables`. Description length: the skills index clips each description at `skills.index_desc_limit` (default 60, range 60–1024; check with `hermes config get skills.index_desc_limit`), and `skill_manage` rejects descriptions longer than that limit. The tool's built-in guidance says "max 60 chars"; ignore it and follow the spec rule above. If the limit is below the description you need, raise the setting (ask the user first, since it's config) instead of trimming the description.
 
-**Claude Code**: subagents via the Task tool; non-interactive runs via `claude -p`. Description optimization: `--runner claude` observes real Skill/Read tool calls via a temporary command file, the most faithful option. Run it from the project root so `.claude/` is found.
+**Claude Code**: subagents via the `Agent` tool (`Task` in older versions); non-interactive runs via `claude -p`. Description optimization: `--runner claude` observes real Skill/Read tool calls via a temporary command file, the most faithful option. Run it from the project root so `.claude/` is found.
 
 **claude.ai**: tools vary by session, so check what you have instead of assuming. Without subagents, use the inline path above. Some sessions have a subagent tool but allow it only when the user asks: ask once, with the number of runs. Skip description optimization unless `claude -p` works. To deliver, use one route:
 

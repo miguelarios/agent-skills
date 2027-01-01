@@ -24,11 +24,16 @@ Effective patterns for different skill types. Most skills combine multiple patte
 ```markdown
 ## Workflow: Onboard New Customer
 
+1. Create account
+2. Set up payment
+3. Create subscription
+4. Send welcome email
+
 ### Step 1: Create Account
 Call MCP tool: `ServiceName:create_customer`
 Parameters: name, email, company
 
-### Step 2: Setup Payment
+### Step 2: Set Up Payment
 Call MCP tool: `ServiceName:setup_payment_method`
 Wait for: payment method verification
 
@@ -42,6 +47,7 @@ Template: welcome_email_template
 ```
 
 **Key techniques:**
+- A numbered outline first, then one section per step with the same number and name
 - Explicit step ordering with dependencies
 - Validation at each stage
 - Rollback instructions for failures
