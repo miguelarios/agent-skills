@@ -2,6 +2,18 @@
 
 Choose testing rigor to match your skill's visibility and impact.
 
+## Contents
+
+- [Testing Tiers](#testing-tiers)
+- [Pro Tip: Start with One Hard Task](#pro-tip-start-with-one-hard-task)
+- [1. Triggering Tests](#1-triggering-tests)
+- [2. Functional Tests](#2-functional-tests)
+- [3. Baseline Comparison](#3-baseline-comparison)
+- [4. Structured Evals](#4-structured-evals)
+- [5. Pressure Testing (for Discipline-Enforcing Skills)](#5-pressure-testing-for-discipline-enforcing-skills)
+- [Testing Across Models](#testing-across-models)
+- [Iteration Loop](#iteration-loop)
+
 ## Testing Tiers
 
 1. **Manual testing** — Run queries directly, observe behavior. Fast iteration, no setup.

@@ -2,6 +2,16 @@
 
 The `description` field is the single most important factor in whether your skill gets used. The AI assistant reads it to decide which skill to load from potentially hundreds available.
 
+## Contents
+
+- [Say what it does and when to use it, not how it works](#say-what-it-does-and-when-to-use-it-not-how-it-works)
+- [Writing Effective Descriptions](#writing-effective-descriptions)
+- [Keyword Coverage](#keyword-coverage)
+- [Naming Conventions](#naming-conventions)
+- [Systematic Description Optimization](#systematic-description-optimization)
+- [Debugging Triggering Issues](#debugging-triggering-issues)
+- [Anti-Pattern: "When to Use" in the Body](#anti-pattern-when-to-use-in-the-body)
+
 ## Say what it does and when to use it, not how it works
 
 The spec asks for both what the skill does and when to use it. Leave out the steps: when a description summarizes the process, the agent may follow that summary instead of reading the full SKILL.md.

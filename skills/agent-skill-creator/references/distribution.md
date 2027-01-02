@@ -1,5 +1,14 @@
 # Distribution and Sharing
 
+## Contents
+
+- [Packaging](#packaging)
+- [Validation](#validation)
+- [Hosting on GitHub](#hosting-on-github)
+- [MCP Integration Documentation](#mcp-integration-documentation)
+- [Positioning Your Skill](#positioning-your-skill)
+- [Updating an Existing Skill](#updating-an-existing-skill)
+
 ## Packaging
 
 Use `scripts/package_skill.py` to create a distributable `.skill` file:
@@ -34,7 +43,7 @@ Before packaging, validate your skill against the specification:
 scripts/quick_validate.py <path/to/skill-folder>
 ```
 
-Checks frontmatter format, name rules (and that it matches the directory), description and compatibility limits, and non-spec top-level keys (warnings by default; errors with `--target claude-ai|spec`). Exit codes: 0 valid, 1 errors, 2 usage.
+Checks frontmatter format, name rules (and that it matches the directory), description and compatibility limits, and non-spec top-level keys (warnings by default; errors with `--target claude-ai|spec`). It also warns about gaps in the body; `shipping-gates.md` lists them. Exit codes: 0 valid, 1 errors, 2 usage.
 
 ## Hosting on GitHub
 

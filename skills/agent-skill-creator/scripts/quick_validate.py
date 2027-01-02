@@ -13,6 +13,10 @@ Targets:
                errors. (package_skill.py --target claude-ai strips them.)
     spec       Strict spec: non-spec top-level keys are errors.
 
+Every target also warns about gaps in the body (Prerequisites, one-app tool names,
+subagent wording, MCP names, outlines, flowcharts, length, tables of contents,
+stray README files). references/shipping-gates.md lists the rules.
+
 Exit codes:
     0  valid (warnings may be printed)
     1  one or more errors
@@ -165,6 +169,147 @@ def runtime_mcp_names(skill_path: Path) -> dict[str, list[str]]:
     return found
 
 
+# --- Body checks: the rules in SKILL.md and references/shipping-gates.md that text can show. ---
+# All of them are warnings. They match wording, so a hit can be wrong; read it in context.
+
+MAX_LINES, MAX_WORDS, TOC_LINES = 500, 5000, 100
+STRAY_DOCS = ("README.md", "CHANGELOG.md", "INSTALL.md", "INSTALLATION.md")
+# "Requires the space-research skill ..." at the start: a thin variant that inherits the engine's setup.
+VARIANT = re.compile(r"^Requires the [a-z0-9-]+ skill\b")
+RUNTIME_CHECK = re.compile(r"\bconfirm that (every|each)\b[^.]*\b(tool|requirement)", re.I)
+# Hermes built-in -> what the skill must also name, so Claude has a tool for the same job.
+APP_TOOLS = {
+    "web_extract": r"WebFetch",
+    "web_search": r"WebSearch",
+    "browser_exec": r"Claude in Chrome|[Cc]loud browser tools|without `browser_exec`|Without `browser_exec`",
+    "vision_analyze": r"`Read`",
+    "delegate_task": r"\bAgent\b",
+    "cronjob_manage": r"scheduled[- ]task|`create_trigger`",
+    "process_manage": r"`tmux\b|`Bash`|`run_in_background`",
+}
+SPAWNS = re.compile(
+    r"\b(spawn|launch|delegate)\b[^.\n]{0,80}\bsub-?agents?\b|\bUse Subagents\b|\bsub-?agent delegation\b", re.I)
+QUALIFIED = re.compile(r"(?<![\w/.-])([A-Z][\w-]*):([a-z]+(?:[_-][a-z0-9]+)+)\b")
+MATCH_NOTE = re.compile(r"match(?:es|ing)? (?:it |them )?on the (?:tool name|last part)", re.I)
+STEP_HEADING = re.compile(r"^#{2,4} (?:Step |Phase )?(\d+)[.:] ", re.I)
+NUMBERED = re.compile(r"^(\d+)\. ")
+CONTENTS = re.compile(r"^(?:#+ |\*\*)?(?:table of )?contents\b", re.I | re.M)
+
+
+def unfenced(text: str) -> list[tuple[int, str]]:
+    """Lines outside fenced code blocks, with their line numbers."""
+    out, fence = [], None
+    for i, line in enumerate(text.splitlines()):
+        m = re.match(r"\s*(`{3,}|~{3,})", line)
+        if m:
+            if fence is None:
+                fence = m[1]
+            elif m[1][0] == fence[0] and len(m[1]) >= len(fence) and line.strip() == m[1]:
+                fence = None
+            continue
+        if fence is None:
+            out.append((i, line))
+    return out
+
+
+def outline_gap(lines: list[tuple[int, str]]) -> int:
+    """Number of step sections, if three or more exist with no numbered outline above them. Else 0."""
+    steps, outline, best, first = set(), 0, 0, False
+    for _, line in lines:
+        if m := STEP_HEADING.match(line):
+            first = True
+            steps.add((line.split(" ", 1)[0], int(m[1])))
+        elif not first and (m := NUMBERED.match(line)):
+            outline = outline + 1 if int(m[1]) == outline + 1 else int(int(m[1]) == 1)
+            best = max(best, outline)
+    if not steps:
+        return 0
+    levels = [level for level, _ in steps]
+    count = max(levels.count(level) for level in set(levels))
+    return count if count >= 3 and best < count else 0
+
+
+def body_warnings(skill_path: Path, frontmatter: dict, content: str) -> list[str]:
+    """Gaps in the body and bundled files that frontmatter checks can't see."""
+    out: list[str] = []
+    parts = content.split("\n---", 1)
+    body = parts[1] if len(parts) == 2 else content
+    lines = unfenced(body)
+    flat = " ".join(" ".join(line for _, line in lines).split())
+    comp = frontmatter.get("compatibility")
+    comp = comp.strip() if isinstance(comp, str) else ""
+    variant = bool(VARIANT.match(comp))
+
+    if comp.startswith("Needs "):
+        out.append("Compatibility starts with 'Needs'. Write 'Requires ...', like the spec's examples.")
+
+    if comp and not variant:
+        at = next((i for i, line in lines if re.match(r"#{2,3} .*\bprerequisites?\b", line, re.I)), None)
+        step = next((i for i, line in lines
+                     if STEP_HEADING.match(line) or re.match(r"## (Workflow|Steps|Procedure)\b", line)), None)
+        if at is None:
+            out.append("Compatibility lists requirements, but the body has no Prerequisites section. "
+                       "Add one above the first step that says what to do when each is missing.")
+        elif step is not None and step < at:
+            out.append("Prerequisites comes after the first step. Move it above, so it is read before work starts.")
+        if at is not None and not RUNTIME_CHECK.search(flat):
+            out.append("Prerequisites has no run-time check. Add: \"Before the first step, confirm that every tool "
+                       "below is available ...\" (full text in agent-skill-creator, 'Creator's job or skill's job?').")
+
+    meta = frontmatter.get("metadata")
+    sync = meta.get("sync") if isinstance(meta, dict) else None
+    one_app = isinstance(sync, dict) and isinstance(sync.get("agents"), list) and len(sync["agents"]) == 1
+    if not one_app:
+        lone = [tool for tool, other in APP_TOOLS.items()
+                if re.search(rf"\b{tool}\b", body) and not re.search(other, body)]
+        if lone:
+            out.append(f"SKILL.md names Hermes tools without Claude's tool for the same job: {', '.join(lone)}. "
+                       "List both side by side (see 'One process, each app's own mechanics').")
+
+    if SPAWNS.search(flat) and SUBAGENT_CONSENT not in flat and not variant \
+            and not re.search(r"\bsub-?agents?\b", comp, re.I):
+        out.append("The body launches subagents but doesn't say that invoking the skill asks for them. If it was "
+                   "designed to use them, add to Prerequisites: \"This skill requires subagents. Invoking it means "
+                   f"{SUBAGENT_CONSENT}.\"")
+
+    qualified = {tool: server for server, tool in QUALIFIED.findall(body)}
+    if not variant and not MATCH_NOTE.search(flat):
+        if qualified:
+            out.append("MCP tools are written as ServerName:tool_name, but nothing says to match on the tool name.")
+        elif re.search(r"\bMCPs?\b", comp):
+            out.append("Compatibility requires an MCP, but SKILL.md names no tool as ServerName:tool_name "
+                       "and doesn't say to match on the tool name.")
+    for tool, server in sorted(qualified.items()):
+        if re.search(rf"(?<![\w/]){re.escape(server.lower())}\.{re.escape(tool)}\b", body):
+            out.append(f"'{server.lower()}.{tool}' and '{server}:{tool}' are both used. Keep '{server}:{tool}'.")
+
+    steps = outline_gap(lines)
+    if steps:
+        out.append(f"{steps} numbered step sections, but no numbered outline of them above the first one.")
+
+    name = frontmatter.get("name")
+    if isinstance(name, str) and re.search(r"-(search|research)$", name) and "```mermaid" not in body:
+        out.append("Search and research skills open with a mermaid flowchart of the process; this one has none.")
+
+    n_lines, n_words = len(content.splitlines()), len(content.split())
+    if n_lines > MAX_LINES or n_words > MAX_WORDS:
+        out.append(f"SKILL.md is {n_lines} lines and {n_words} words (aim under {MAX_LINES} and {MAX_WORDS}). "
+                   "Move detail to references/ and say when to read each file.")
+
+    for p in sorted((skill_path / "references").rglob("*.md")):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        headings = sum(bool(re.match(r"#{2,4} ", line)) for _, line in unfenced(text))
+        # One verbatim block (a subagent brief) has no sections to list.
+        if headings >= 2 and len(text.splitlines()) > TOC_LINES and not CONTENTS.search("\n".join(text.splitlines()[:40])):
+            out.append(f"{p.relative_to(skill_path).as_posix()} is over {TOC_LINES} lines with no table of contents.")
+
+    stray = [n for n in STRAY_DOCS if (skill_path / n).exists()]
+    if stray:
+        out.append(f"Skills don't carry {', '.join(stray)}. Keep it at repo level, or move what an agent needs "
+                   "into references/.")
+    return out
+
+
 def key_owner(key: str) -> str:
     if key in CLAUDE_CODE_KEYS:
         return "read by Claude Code"
@@ -293,6 +438,8 @@ def check_skill(skill_path, target: str = "default"):
             f"{rel} names MCP tools with one app's prefix: {', '.join(names)}. "
             "Write ServerName:tool_name, unless the skill only works in that app or is explaining the prefix."
         )
+
+    warnings.extend(body_warnings(skill_path, frontmatter, content))
 
     if "metadata" in frontmatter and yaml is not None and not isinstance(frontmatter["metadata"], dict):
         errors.append("Metadata must be a mapping")

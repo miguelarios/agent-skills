@@ -6,6 +6,21 @@ Note on naming: `evals.json` entries may carry `expectations` (shown below) or `
 
 ---
 
+## Contents
+
+- [evals.json](#evalsjson)
+- [history.json](#historyjson)
+- [grading.json](#gradingjson)
+- [metrics.json](#metricsjson)
+- [timing.json](#timingjson)
+- [benchmark.json](#benchmarkjson)
+- [comparison.json](#comparisonjson)
+- [analysis.json](#analysisjson)
+- [eval_metadata.json](#eval_metadatajson)
+- [trigger eval set (description optimization)](#trigger-eval-set-description-optimization)
+- [run_eval.py output](#run_evalpy-output)
+- [run_loop.py output (results.json)](#run_looppy-output-resultsjson)
+
 ## evals.json
 
 Defines the evals for a skill. Located at `evals/evals.json` within the skill directory.

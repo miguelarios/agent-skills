@@ -24,9 +24,18 @@ The loop (enter wherever the user already is):
 6. **Optimize the description**
 7. **Validate and package:** go through the shipping gates (`references/shipping-gates.md`) first
 
-Figure out where the user is. "Turn this into a skill" means start at 1 using the conversation. "My skill misfires" means start at 6. "Here's my draft" means start at 2. If the user says skip evals and just iterate by feel, do that. Evals earn their cost on skills with checkable outputs (file transforms, extraction, fixed workflows); subjective skills (voice, design) mostly need human review.
+Figure out where the user is. "Turn this into a skill" means start at 1 using the conversation. "My skill misfires" means start at 6. "Here's my draft" means start at 2. If the user says skip evals and just iterate by feel, do that. Evals earn their cost on skills with checkable outputs; subjective skills (voice, design) mostly need human review.
 
-Talk to the user at their level. Terms like "assertion", "benchmark", and "JSON" need a one-line explanation unless they have shown fluency.
+Explain terms like "assertion" and "benchmark" in one line unless the user has shown fluency.
+
+## Prerequisites
+
+Before the first step, confirm that every tool below is available.
+
+| Need | Used for | If missing |
+|---|---|---|
+| Python 3.9+ | Validator, packaging, benchmark and viewer scripts | Apply `references/shipping-gates.md` by hand, and say the scripts weren't run |
+| Subagents | Parallel and baseline runs | Use the inline path in "Runtime notes" |
 
 ## 1. Create
 
@@ -59,7 +68,7 @@ It writes a TODO-template `SKILL.md`; editors with a read-before-write guard ref
 - **compatibility** and other frontmatter: see "Frontmatter" below.
 - **body**: imperative instructions that explain why. Teach an approach that generalizes, not answers for the test cases. Heavy ALWAYS/NEVER in caps is a smell; give the reasoning instead.
 
-Structure for progressive disclosure: metadata always loaded (~100 words), body loaded on trigger (aim under 500 lines), bundled files loaded or executed as needed. When the body nears the limit, move detail to `references/` and say exactly when to read each file. Keep references one level deep; give files over 100 lines a table of contents. Put what must always hold near the top: after Claude Code compacts a long session, it restores only about the first 5,000 tokens of each skill in use. For multi-variant skills (several clouds, frameworks, domains) split by variant so only the relevant file is read.
+Structure for progressive disclosure: metadata always loaded (~100 words), body loaded on trigger (aim under 500 lines and 5,000 words), bundled files loaded or executed as needed. When the body nears the limit, move detail to `references/` and say exactly when to read each file. Keep references one level deep; give files over 100 lines a table of contents. Put what must always hold near the top: after Claude Code compacts a long session, it restores only about the first 5,000 tokens of each skill in use. For multi-variant skills (several clouds, frameworks, domains) split by variant so only the relevant file is read.
 
 ```
 skill-name/
@@ -86,7 +95,7 @@ Write steps that work with background subagents: each result can arrive as its o
 
 MCP tools need no row: `ServerName:tool_name` already works everywhere. When a step depends on an ability (nested subagents, a browser), have the skill check for the ability, not the app's name, because apps gain and lose abilities. If it has to know the app, `echo $AI_AGENT` prints `hermes-agent` in Hermes and a value starting with `claude-code` in both Claude Code and Claude chat.
 
-**Flowcharts:** search and research skills (and any skill whose core is a loop) open with a mermaid flowchart of the process, which Miguel wants. Render every chart on its own with `mmdc` (`npx -y -p @mermaid-js/mermaid-cli mmdc -i f.mmd -o f.png`) after each edit, and read the output: mmdc exits 0 even on a parse error, so a stack trace (or no "Generating" line) is the failure signal. Give subgraphs an id and a bracketed title (`subgraph CO [Coordinator: deep mode]`): a bare title with a comma or other punctuation breaks the parse.
+**Flowcharts:** search and research skills (and any skill whose core is a loop) open with a mermaid flowchart of the process, which Miguel wants. Render every chart on its own with `mmdc` (`npx -y -p @mermaid-js/mermaid-cli mmdc -i f.mmd -o f.png`) after each edit, and read the output: mmdc exits 0 even on a parse error, so a stack trace (or no "Generating" line) is the failure signal. Give subgraphs an id and a bracketed title (`subgraph CO [Coordinator: deep mode]`), since punctuation in a bare title breaks the parse.
 
 **Variants of an engine skill** (a topic Space on a research skill): the variant points at the engine's mode and lists only its overrides; never copy the engine's workflow into a second file, or fixes to the engine stop reaching the variants. Details: `references/skill-patterns.md`.
 
@@ -100,7 +109,7 @@ MCP tools need no row: `ServerName:tool_name` already works everywhere. When a s
 
 Do not add README.md, CHANGELOG.md or install guides inside the skill. Consult `references/skill-patterns.md` for structure patterns (workflow, MCP-enhanced, iterative refinement) and `references/writing-scripts.md` before bundling scripts (non-interactive, helpful errors, structured output).
 
-**Tool-dependent skills:** before drafting, call each tool the skill will rely on once with a realistic query and note what it actually returns (empty results, blocked routes, truncation). Write the procedure around the routes that worked and keep observed quirks in a tool-notes reference inside the skill being built; a skill drafted from tool schemas alone sends every run into the same dead end. Run the whole chain on real data, down to the last call (list, then comments, then open the attachment): a tool can require an argument its schema doesn't list, and only the live error shows it. Check size limits too, because an MCP that passes file contents through the conversation can't replace a local copy for large binaries. Test a filter or restriction on several targets, not one, and check that the results really come from the target: a filter can work for one site and silently return nothing, or a similarly named neighbor, for the next. Treat an empty result as unproven until an easy query the target must answer also comes back empty, because services drop sites without an error. Retest every listed source when rewriting the skill, since access changes in both directions. Say explicitly when the skill's preferred tool overrides a general environment default; otherwise runs silently fall back to the default built-in tools. Put the same tool instructions inside any brief the skill hands to subagents, since children do not read the parent skill.
+**Tool-dependent skills:** before drafting, call each tool the skill will rely on once with a realistic query, down to the last call in the chain, and write the procedure around what worked. Keep observed quirks in a tool-notes reference inside the skill being built. Say explicitly when the skill's preferred tool overrides a general environment default, and repeat the tool instructions in any brief handed to subagents, since children do not read the parent skill. Read `references/testing-tools.md` before you test a tool.
 
 **Name MCP tools as `ServerName:tool_name`**, such as `Tavily:tavily_search`, in the body, references, briefs and script output. Always give the exact tool name, because a server can have several similar tools. Don't write the `mcp__<server>__<tool>` form: each app adds its own prefix and may rename the server, so a name copied from one app doesn't exist in the next. State once in the skill that the reader should match on the tool name and call it by whatever full name the current app shows.
 
@@ -177,7 +186,7 @@ my-skill-workspace/
 └── iteration-2/ ...
 ```
 
-Create directories as you go. Write `eval_metadata.json` per eval (assertions may be empty at first), using a descriptive `eval_name`; recreate it when prompts change.
+Write `eval_metadata.json` per eval (assertions may be empty at first), using a descriptive `eval_name`; recreate it when prompts change.
 
 ```json
 {"eval_id": 0, "eval_name": "top-months-chart", "prompt": "...", "assertions": []}
@@ -209,7 +218,7 @@ Without subagents, see "Runtime notes".
 
 ### Step 2: draft assertions while runs are in progress
 
-Do not idle. For each eval, draft assertions that are objectively verifiable and read clearly in the viewer ("output has one row per customer", not "output is good"). Explain them to the user. Skip forcing assertions onto subjective output. Save to `eval_metadata.json` and `evals/evals.json`.
+For each eval, draft assertions that are objectively verifiable and read clearly in the viewer ("output has one row per customer", not "output is good"). Explain them to the user. Skip forcing assertions onto subjective output. Save to `eval_metadata.json` and `evals/evals.json`.
 
 ### Step 3: capture timing as each run completes
 
@@ -232,10 +241,8 @@ python eval-viewer/generate_review.py <workspace>/iteration-N \
   [--previous-workspace <workspace>/iteration-<N-1>]
 ```
 
-   It serves a local page (run it in the background and remember the PID). Headless or no browser: add `--static <path>.html` to write a standalone file; "Submit All Reviews" then downloads `feedback.json`, which the user must place in the workspace. Use `generate_review.py`; do not hand-write review HTML.
+   It serves a local page (run it in the background and remember the PID). Headless or no browser: add `--static <path>.html` to write a standalone file; "Submit All Reviews" then downloads `feedback.json`, which the user must place in the workspace. Do not hand-write review HTML.
 5. **Tell the user**: "Results are open. The Outputs tab lets you click through each test case and leave feedback; the Benchmark tab shows the numbers. Tell me when you're done."
-
-The Outputs tab shows the prompt, produced files, last iteration's output and feedback (iteration 2+), formal grades, and a feedback box. Next/prev or arrow keys navigate.
 
 ### Step 5: read feedback
 
@@ -243,7 +250,7 @@ The Outputs tab shows the prompt, produced files, last iteration's output and fe
 {"reviews": [{"run_id": "eval-top-months-chart-with_skill", "feedback": "axis labels missing", "timestamp": "..."}], "status": "complete"}
 ```
 
-Empty feedback means the output was fine. Prioritize cases with specific complaints. Stop the viewer server afterward (`kill $VIEWER_PID`).
+Empty feedback means the output was fine. Prioritize cases with specific complaints. Stop the viewer server afterward.
 
 ## 4. Improve
 
@@ -252,7 +259,7 @@ Empty feedback means the output was fine. Prioritize cases with specific complai
 3. **Explain the why.** Understand what the user was reacting to and pass that understanding into the instructions.
 4. **Bundle repeated work.** If every run independently wrote the same helper script or followed the same multi-step approach, put that in `scripts/` and reference it.
 
-Draft the revision, then reread it fresh. Then iterate:
+Then iterate:
 
 1. Apply changes.
 2. Rerun all evals into `iteration-<N+1>/`, baselines included. New skills keep `without_skill`; improvements may compare against the original or the previous iteration.
@@ -291,7 +298,7 @@ python scripts/package_skill.py <skill> [out-dir]           # keeps everything
 python scripts/package_skill.py <skill> [out-dir] --target claude-ai   # strips non-spec top-level keys from the copy
 ```
 
-Validator exit codes: 0 valid (warnings allowed), 1 errors, 2 usage. It warns about MCP names written with one app's prefix, and about a skill that needs subagents without the sentence that says so. It also flags dotted top-level keys such as `metadata.openclaw` (YAML does not nest them; indent under `metadata:` instead). Distribution, hosting, and update etiquette: `references/distribution.md`. Problems in the field: `references/troubleshooting.md`.
+Validator exit codes: 0 valid (warnings allowed), 1 errors, 2 usage. It also warns when a skill breaks a rule above that a script can spot: Prerequisites, tools named for one app only, MCP names, subagent wording, outlines, flowcharts, length, tables of contents and stray README files. These are text checks, so read each hit in context; they don't replace the shipping gates. The full list: `references/shipping-gates.md`. Distribution, hosting, and update etiquette: `references/distribution.md`. Problems in the field: `references/troubleshooting.md`.
 
 **Shipping gates:** before calling any new or edited skill done, go through `references/shipping-gates.md` and report each line as pass, fail or not applicable.
 
@@ -301,11 +308,11 @@ The workflow is identical everywhere; mechanics differ.
 
 **Subagents available** (Hermes `delegate_task`, Claude `Agent`, Claude chat included when the session has it): parallelize runs and grading as described. Give each child complete context, since it knows nothing of the conversation. Treat child reports as claims; spot-check outputs. If a run times out, retry once narrower, then run it inline.
 
-**No subagents** (some sessions; check your tools first): for each test case, read the skill and carry out the task yourself, one at a time. This is weaker (you wrote the skill and hold its full context), but it catches obvious failures and the human review compensates. Skip baselines, the quantitative benchmark, and blind comparison; collect qualitative feedback instead. Keep the iteration directories if you have a filesystem.
+**No subagents** (some sessions; check your tools first): for each test case, read the skill and carry out the task yourself, one at a time. This is weaker, because you wrote the skill, but it catches obvious failures. Skip baselines, the quantitative benchmark, and blind comparison; collect qualitative feedback instead. Keep the iteration directories if you have a filesystem.
 
-**Display vs headless**: with a browser, run the viewer server. Without one (remote server, sandbox), use `--static`, give the user the file path, and ask them to return `feedback.json`. If they cannot open files, present each prompt and output in chat and ask for feedback inline.
+**Display vs headless**: with a browser, run the viewer server. Without one (remote server, sandbox), use `--static`, give the user the file path, and ask them to return `feedback.json`. If they cannot open files, show the outputs in chat.
 
-**Hermes**: parallel runs via `delegate_task` (up to its concurrency limit, children cannot ask the user questions). Non-interactive single runs: `hermes chat -Q -q "<prompt>"` (add `-s <skill>` to preload a skill for a with-skill run). Description optimization: `--runner hermes`; it simulates skill selection from the skills listing rather than observing a real tool call, so use it to compare descriptions, not as an absolute trigger rate (`references/description-optimization.md`). Hermes reads env vars only from top-level `required_environment_variables`. Description length: the skills index clips each description at `skills.index_desc_limit` (default 60, range 60–1024; check with `hermes config get skills.index_desc_limit`), and `skill_manage` rejects descriptions longer than that limit. The tool's built-in guidance says "max 60 chars"; ignore it and follow the spec rule above. If the limit is below the description you need, raise the setting (ask the user first, since it's config) instead of trimming the description.
+**Hermes**: parallel runs via `delegate_task` (up to its concurrency limit, children cannot ask the user questions). Non-interactive single runs: `hermes chat -Q -q "<prompt>"` (add `-s <skill>` to preload a skill for a with-skill run). Description optimization: `--runner hermes`; it simulates skill selection from the skills listing rather than observing a real tool call, so use it to compare descriptions, not as an absolute trigger rate (`references/description-optimization.md`). Hermes reads env vars only from top-level `required_environment_variables`. Description length: the skills index clips each description at `skills.index_desc_limit` (default 60, range 60–1024; check with `hermes config get skills.index_desc_limit`), and `skill_manage` rejects descriptions longer than that limit. If the limit is below the description you need, raise the setting (ask first, since it's config) instead of trimming the description.
 
 **Claude Code**: subagents via the `Agent` tool (`Task` in older versions); non-interactive runs via `claude -p`. Description optimization: `--runner claude` observes real Skill/Read tool calls via a temporary command file, the most faithful option. Run it from the project root so `.claude/` is found.
 
@@ -327,6 +334,7 @@ If `claude -p` or `hermes` is unavailable where the skill is being built, tune t
 - `references/description-optimization.md`: writing descriptions, the optimization loop, runners and their limits
 - `references/testing-methodology.md`: triggering, functional, baseline, structured and pressure testing
 - `references/skill-patterns.md`, `references/writing-scripts.md`: structure and script design
+- `references/testing-tools.md`: how to try a tool before writing a skill around it
 - `references/load-time-commands.md`: running a command as the skill loads, with use cases and runtime differences
 - `references/shipping-gates.md`: the checklist to finish before a skill ships
 - `references/troubleshooting.md`, `references/distribution.md`: fixes and sharing

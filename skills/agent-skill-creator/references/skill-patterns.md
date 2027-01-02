@@ -2,6 +2,20 @@
 
 Effective patterns for different skill types. Most skills combine multiple patterns.
 
+## Contents
+
+- [Choosing Your Approach](#choosing-your-approach)
+- [Pattern A: Standalone Skills (No External Tools)](#pattern-a-standalone-skills-no-external-tools)
+- [Pattern B: Sequential Workflow Orchestration](#pattern-b-sequential-workflow-orchestration)
+- [Pattern C: Multi-Service Coordination](#pattern-c-multi-service-coordination)
+- [Pattern D: Iterative Refinement with Quality Gates](#pattern-d-iterative-refinement-with-quality-gates)
+- [Pattern E: Context-Aware Tool Selection](#pattern-e-context-aware-tool-selection)
+- [Pattern F: Domain-Specific Intelligence](#pattern-f-domain-specific-intelligence)
+- [Pattern G: Gotchas Sections](#pattern-g-gotchas-sections)
+- [Pattern H: Shared Engine, Slim Variant Skills](#pattern-h-shared-engine-slim-variant-skills)
+- [Instruction Patterns](#instruction-patterns)
+- [Writing Best Practices](#writing-best-practices)
+
 ## Choosing Your Approach
 
 - **Problem-first**: "I need to set up a project workspace" → Skill orchestrates the right tool calls in the right sequence. Users describe outcomes; the skill handles tools.

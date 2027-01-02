@@ -57,7 +57,7 @@ Validator behavior: `quick_validate.py <skill>` warns on non-spec top-level keys
 name: csv-to-chart
 description: Turn CSV or XLSX data into charts. Use whenever the user has tabular data and wants a visualization, even if they do not say "chart".
 license: MIT
-compatibility: Needs Python 3.9+ with matplotlib. No network.
+compatibility: Requires Python 3.9+ and matplotlib
 metadata:
   author: miguel
   version: "1.2"
@@ -70,7 +70,7 @@ metadata:
 ---
 name: weather-brief
 description: Fetch a forecast and summarize it. Use when the user asks about weather, rain, or what to wear.
-compatibility: Needs WEATHER_API_KEY and curl (or any HTTP tool). Works offline-degraded without the key.
+compatibility: Requires curl and WEATHER_API_KEY
 platforms: [linux, macos]
 required_environment_variables:
   - name: WEATHER_API_KEY
@@ -94,7 +94,7 @@ When the key is one Hermes manages for its own tools (web search, extract, model
 ---
 name: release-notes
 description: Draft release notes from merged PRs. Use when preparing a release.
-compatibility: Needs git and gh authenticated.
+compatibility: Requires git and the gh CLI
 allowed-tools: Bash(git:*) Bash(gh:*)
 when_to_use: Also when the user pastes a changelog and asks to polish it.
 disable-model-invocation: true
@@ -108,7 +108,7 @@ Only `allowed-tools` is a spec field. The rest are Claude Code behavior and are 
 
 State requirements in all three places so the skill still works when one is ignored:
 
-1. **`compatibility` text** (every runtime, upload-safe): "Needs WEATHER_API_KEY and curl."
+1. **`compatibility` text** (every runtime, upload-safe): "Requires curl and WEATHER_API_KEY"
 2. **Runtime fields** when targeting that runtime: Hermes `required_environment_variables`, `metadata.hermes.requires_tools`, or Claude Code `allowed-tools`.
 3. **A Prerequisites section in the body**: a fallback for optional tools, and "stop and tell the user" for hard requirements (see "Hard dependencies are stated as hard" in SKILL.md):
 

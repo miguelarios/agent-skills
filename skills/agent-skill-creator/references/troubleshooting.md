@@ -2,6 +2,18 @@
 
 Common issues and solutions, organized by symptom.
 
+## Contents
+
+- [Skill Never Loads Automatically](#skill-never-loads-automatically)
+- [Skill Loads for Unrelated Queries](#skill-loads-for-unrelated-queries)
+- [Skill Loads but MCP Calls Fail](#skill-loads-but-mcp-calls-fail)
+- [Skill Executes but Results Are Inconsistent](#skill-executes-but-results-are-inconsistent)
+- [Skill Performance is Slow or Degraded](#skill-performance-is-slow-or-degraded)
+- [Skill Won't Upload](#skill-wont-upload)
+- [Instructions Not Followed](#instructions-not-followed)
+- [claude.ai upload says "Unexpected key(s) in SKILL.md frontmatter"](#claudeai-upload-says-unexpected-keys-in-skillmd-frontmatter)
+- [Trigger optimization scores look wrong](#trigger-optimization-scores-look-wrong)
+
 ## Skill Never Loads Automatically
 
 **Likely cause:** Description too generic or missing trigger phrases.

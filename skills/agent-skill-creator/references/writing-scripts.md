@@ -2,6 +2,23 @@
 
 Scripts bundled in `scripts/` are run by AI assistants in non-interactive shells. A few design choices make scripts dramatically easier for agents to use effectively.
 
+## Contents
+
+- [Hard Requirement: No Interactive Prompts](#hard-requirement-no-interactive-prompts)
+- [Document Usage with --help](#document-usage-with---help)
+- [Write Helpful Error Messages](#write-helpful-error-messages)
+- [Use Structured Output](#use-structured-output)
+- [Handle Errors Explicitly](#handle-errors-explicitly)
+- [Document Constants](#document-constants)
+- [Design for Idempotency](#design-for-idempotency)
+- [Support Dry Runs](#support-dry-runs)
+- [Use Meaningful Exit Codes](#use-meaningful-exit-codes)
+- [Control Output Size](#control-output-size)
+- [Self-Contained Scripts with Inline Dependencies](#self-contained-scripts-with-inline-dependencies)
+- [Referencing Scripts from SKILL.md](#referencing-scripts-from-skillmd)
+- [Scripts That Would Need Hermes-Managed Tools](#scripts-that-would-need-hermes-managed-tools)
+- [When to Bundle vs. Generate](#when-to-bundle-vs-generate)
+
 ## Hard Requirement: No Interactive Prompts
 
 Agents cannot respond to TTY prompts, password dialogs, or confirmation menus. A script that blocks on interactive input will hang indefinitely.

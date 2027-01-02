@@ -52,7 +52,8 @@ Tools are written as `ServerName:tool_name`. Match on the tool name and call it 
 **1. Workflow-Based** (best for sequential processes)
 - Works well when there are clear step-by-step procedures
 - Example: DOCX skill with "Workflow Decision Tree" -> "Reading" -> "Creating" -> "Editing"
-- Structure: ## Overview -> ## Workflow Decision Tree -> ## Step 1 -> ## Step 2...
+- Open with a numbered outline of every step, one line each
+- Structure: ## Overview -> ## Prerequisites -> ## Workflow (the outline) -> ## 1. First step -> ## 2. Second step...
 
 **2. Task-Based** (best for tool collections)
 - Works well when the skill offers different operations/capabilities
