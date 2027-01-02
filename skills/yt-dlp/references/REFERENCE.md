@@ -1,5 +1,18 @@
 # yt-dlp Reference
 
+## Contents
+
+- [Format Selection](#format-selection)
+- [Subtitle Formats](#subtitle-formats)
+- [Audio Options](#audio-options)
+- [Output Templates](#output-templates)
+- [Cookie & Authentication](#cookie--authentication)
+- [Download Options](#download-options)
+- [Video Sections](#video-sections)
+- [File Management](#file-management)
+- [Post-Processing](#post-processing)
+- [Troubleshooting](#troubleshooting)
+
 ## Format Selection
 
 ### Format Strings

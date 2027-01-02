@@ -11,6 +11,16 @@ id: 8772d2d8-40ea-4e80-adc2-2edee6183756
 
 Superwhisper is an AI dictation app that transcribes speech and processes it through an AI model using configurable "modes." Each mode defines how the AI should handle the transcribed text.
 
+## Contents
+
+- [Platforms](#platforms)
+- [What the AI Receives](#what-the-ai-receives)
+- [Desktop Mode Options](#desktop-mode-options)
+- [Mobile Mode Options](#mobile-mode-options)
+- [Default Modes](#default-modes)
+- [Custom Mode Examples](#custom-mode-examples)
+- [Key Concepts for Prompt Design](#key-concepts-for-prompt-design)
+
 ## Platforms
 
 ### Desktop (macOS)
